@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Seguimiento CRED RN</title>
+  <style>
+    :root{
+      --bg0:#e9fbfb; --bg1:#f6ffff; --card:#fff; --card2:#fbffff;
+      --text:#0f2a33; --muted:#4b6c73; --line:rgba(15,42,51,.12);
+      --accent:#17b7b7; --accent2:#2ed9b0; --warn:#ffd27a; --danger:#ff6f86;
+      --shadow: 0 16px 40px rgba(15,42,51,.10); --shadow2: 0 10px 22px rgba(15,42,51,.08);
+      --r:18px; --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --gap:14px;
+    }
+    *{ box-sizing:border-box; } html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background:
+        radial-gradient(900px 520px at 10% 0%, rgba(23,183,183,.22), transparent 55%),
+        radial-gradient(900px 520px at 100% 20%, rgba(46,217,176,.16), transparent 60%),
+        radial-gradient(700px 420px at 50% 100%, rgba(255,210,122,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      padding:16px;
+    }
+    .wrap{ max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:var(--gap); }
+    header{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.90));
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:18px 16px;
+    }
+
+    /* ✅ LOGO */
+    .headbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{
+      width:46px; height:46px; border-radius:14px;
+      border:1px solid rgba(15,42,51,.12);
+      background: rgba(46,217,176,.12);
+      display:grid; place-items:center;
+      box-shadow: 0 10px 20px rgba(15,42,51,.08);
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+    .logo img{ width:100%; height:100%; object-fit:contain; padding:6px; }
+    .logoFallback{
+      width:100%; height:100%;
+      display:grid; place-items:center;
+      font-weight:1000;
+      color: rgba(15,42,51,.75);
+      letter-spacing:.02em;
+    }
+
+    .badge{ display:inline-flex; align-items:center; gap:10px; padding:8px 12px; border-radius:999px;
+      border:1px solid var(--line); background: rgba(23,183,183,.10); font-size:12px; }
+    .badge .dot{ width:10px;height:10px;border-radius:50%; background: var(--accent2); box-shadow:0 0 0 5px rgba(46,217,176,.16); }
+    h1{ margin:10px 0 0; font-size:18px; }
+    .subtitle{ margin:6px 0 0; color:var(--muted); font-size:12.8px; }
+
+    .card{ border:1px solid var(--line); background: linear-gradient(180deg, var(--card), var(--card2));
+      border-radius:var(--r); box-shadow:var(--shadow2); overflow:hidden; }
+    .hd{ padding:14px 14px; border-bottom:1px solid var(--line); background: rgba(23,183,183,.08);
+      display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .hd h2{ margin:0; font-size:13px; }
+    .bd{ padding:14px; }
+
+    .row{ display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:10px; }
+    label{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--muted); }
+    input, textarea{
+      width:100%; padding:12px; border-radius:14px; border:1px solid rgba(15,42,51,.16); background:#fff; outline:none;
+    }
+    textarea{ min-height:96px; resize:vertical; }
+
+    table{
+      width:100%; border-collapse:separate; border-spacing:0; margin-top:12px; overflow:hidden;
+      border-radius:14px; border:1px solid rgba(15,42,51,.12); background: rgba(23,183,183,.04);
+    }
+    th, td{ padding:12px 10px; border-bottom:1px solid rgba(15,42,51,.10); font-size:13px; }
+    th{ text-align:left; color: rgba(75,108,115,.95); font-weight:900; background: rgba(46,217,176,.10); }
+    tr:last-child td{ border-bottom:none; }
+    .meta{ font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; line-height:1.4; margin-top:8px; }
+    .mono{ font-family:var(--mono); }
+
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button{
+      cursor:pointer; border:1px solid rgba(15,42,51,.16); background: rgba(255,255,255,.96);
+      padding:11px 12px; border-radius:14px; font-weight:900; width:100%;
+    }
+    button.primary{ border-color: rgba(46,217,176,.55); background: linear-gradient(180deg, rgba(46,217,176,.30), rgba(46,217,176,.14)); }
+    button.danger{ border-color: rgba(255,111,134,.50); background: linear-gradient(180deg, rgba(255,111,134,.26), rgba(255,111,134,.12)); }
+
+    .tools{ display:flex; gap:10px; flex-wrap:wrap; width:100%; }
+    #dniSearch{ flex:1; min-width:220px; }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .record{ border:1px solid rgba(15,42,51,.12); border-radius:16px; padding:12px; background: rgba(255,255,255,.95);
+      box-shadow: 0 10px 22px rgba(15,42,51,.08); display:flex; flex-direction:column; gap:12px; }
+    .right{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-start; }
+
+    .pill{ display:inline-flex; align-items:center; gap:10px; padding:8px 12px; border-radius:999px;
+      border:1px solid rgba(15,42,51,.12); background: rgba(23,183,183,.10); font-size:12px; }
+    .pill .dot{ width:9px;height:9px;border-radius:50%; background:var(--warn); }
+    .pill.ok{ background: rgba(46,217,176,.12); border-color: rgba(46,217,176,.22); }
+    .pill.ok .dot{ background:var(--accent2); }
+    .pill.bad{ background: rgba(255,111,134,.12); border-color: rgba(255,111,134,.22); }
+    .pill.bad .dot{ background:var(--danger); }
+
+    .net{
+      display:inline-flex; align-items:center; gap:10px; padding:8px 12px; border-radius:999px;
+      border:1px solid rgba(15,42,51,.12); background: rgba(46,217,176,.08); font-size:12px; color:var(--muted);
+      margin-top:10px;
+    }
+    .net .dot{ width:9px;height:9px;border-radius:50%; background:var(--accent2); box-shadow:0 0 0 5px rgba(46,217,176,.14); }
+    .net.bad{ background: rgba(255,111,134,.10); border-color: rgba(255,111,134,.22); }
+    .net.bad .dot{ background: var(--danger); box-shadow:0 0 0 5px rgba(255,111,134,.12); }
+
+    @media (min-width:700px){
+      .row{ grid-template-columns: 1fr 1fr; }
+      button{ width:auto; }
+      .record{ flex-direction:row; justify-content:space-between; gap:14px; }
+      .right{ justify-content:flex-end; align-items:flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <!-- ✅ LOGO + BADGE en barra -->
+  <div class="headbar">
+    <div class="brand">
+      <div class="logo" title="Logo">
+        <!-- ✅ OPCIÓN 1: usa un archivo logo.png al lado del html -->
+        <img id="logoImg" src="logo.jpeg" alt="Logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='grid';">
+        <!-- ✅ OPCIÓN 2: si no hay imagen, muestra iniciales -->
+        <div id="logoFallback" class="logoFallback" style="display:none;">CRED</div>
+      </div>
+      <div>
+        <div class="badge"><span class="dot"></span> 👶🍼 Seguimiento CRED • RN (0–28 días)</div>
+        <h1>👶 Seguimiento CRED – RN (0–28 días)</h1>
+        <p class="subtitle"></p>
+      </div>
+    </div>
+
+    <div id="net" class="net"><span class="dot"></span> Conectando…</div>
+  </div>
+</header>
+
+<section class="card">
+  <div class="hd"><h2>🧾 Registro del paciente</h2></div>
+  <div class="bd">
+    <form id="frm">
+      <div class="row">
+        <label>🪪 DNI <input id="dni" required inputmode="numeric" placeholder="12345678"></label>
+        <label>📁 Historia clínica <input id="hc" required placeholder="HC-000123"></label>
+      </div>
+
+      <div class="row">
+        <label>👶 Apellidos y nombres <input id="paciente" required placeholder="Juan Pérez"></label>
+        <label>👩‍⚕️ LIC <input id="lic" required placeholder="Lic. María López"></label>
+      </div>
+
+      <div class="row">
+        <label>🏥 Sector <input id="sector" placeholder="sector"></label>
+        <label>📞 Teléfono <input id="telefono" type="tel" placeholder="999888777"></label>
+      </div>
+
+      <div class="row">
+        <label>🎂 FN <input id="fn" type="date" required></label>
+        <label>🗓️ FR <input id="fr" type="date" required></label>
+      </div>
+
+      <label>📝 Observaciones <textarea id="obs"></textarea></label>
+
+      <table>
+        <thead><tr><th>Control</th><th>Fecha</th><th>Realizado</th></tr></thead>
+        <tbody>
+          <tr><td>1️⃣ 1° (48h–7d)</td><td><input id="c1" type="date"></td><td><input id="d1" type="checkbox"></td></tr>
+          <tr><td>2️⃣ 2° (7–14d)</td><td><input id="c2" type="date"></td><td><input id="d2" type="checkbox"></td></tr>
+          <tr><td>3️⃣ 3° (14–21d)</td><td><input id="c3" type="date"></td><td><input id="d3" type="checkbox"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="actions">
+        <button id="saveBtn" type="button" class="primary" onclick="saveRecord()">✅ Guardar registro</button>
+        <button type="button" onclick="cancelEdit()">↩️ Cancelar edición</button>
+        <button type="button" class="danger" onclick="clearAllRecords()">🗑️ Eliminar todos</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="hd">
+    <h2>📋 Pacientes registrados</h2>
+    <div class="tools">
+      <input id="dniSearch" placeholder="🔍 Buscar por DNI" inputmode="numeric" />
+      <span id="overduePill" class="pill"><span class="dot"></span> ⏰ Vencidos: 0</span>
+    </div>
+  </div>
+  <div class="bd">
+    <div id="overdueBox"></div>
+    <div id="records" class="list"></div>
+  </div>
+</section>
+
+<script>
+  // ⚠️ Si tu URL /exec es otra, cámbiala aquí:
+  const API_URL = "https://script.google.com/macros/s/AKfycbzXHa6TfRoe40mb-T9hs-eCSppVHl9fw2CiOIhErjSdakCoVrXnYTJxiS0f21_v0lCyRQ/exec";
+
+  // JSONP para listar (evita CORS)
+  function jsonp(url){
+    return new Promise((resolve,reject)=>{
+      const cbName = "cb_" + Math.random().toString(16).slice(2);
+      const script = document.createElement("script");
+      const sep = url.includes("?") ? "&" : "?";
+      const full = `${url}${sep}callback=${cbName}`;
+
+      window[cbName] = (data)=>{ cleanup(); resolve(data); };
+
+      function cleanup(){
+        try{ delete window[cbName]; }catch{}
+        if(script && script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      script.onerror = ()=>{ cleanup(); reject(new Error("No se pudo conectar (JSONP).")); };
+      script.src = full;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function apiList(dni=""){
+    return jsonp(`${API_URL}?action=list&dni=${encodeURIComponent(dni)}`);
+  }
+
+  async function apiPost(payload){
+    const res = await fetch(API_URL, { method:"POST", body: JSON.stringify(payload) });
+    return res.json();
+  }
+
+  let editingId=null;
+  let CACHE=[];
+  const $=id=>document.getElementById(id);
+
+  function todayISO(){ const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+  function addDaysISO(dateISO, days){
+    const d=new Date(dateISO+"T00:00:00");
+    d.setDate(d.getDate()+days); d.setHours(0,0,0,0);
+    return d.toISOString().slice(0,10);
+  }
+  function setControlLimitsAndDefaults(){
+    const fn=$('fn').value; if(!fn) return;
+    $('c1').min=addDaysISO(fn,2);  $('c1').max=addDaysISO(fn,7);
+    $('c2').min=addDaysISO(fn,7);  $('c2').max=addDaysISO(fn,14);
+    $('c3').min=addDaysISO(fn,14); $('c3').max=addDaysISO(fn,21);
+
+    if(!$('c1').value) $('c1').value=$('c1').min;
+    if(!$('c2').value) $('c2').value=addDaysISO(fn,10);
+    if(!$('c3').value) $('c3').value=addDaysISO(fn,17);
+  }
+  function isOverdue(dateStr, done){ return !done && !!dateStr && dateStr<todayISO(); }
+  function countDone(r){ return [r.d1,r.d2,r.d3].filter(Boolean).length; }
+  function overdueControlsForRecord(r){
+    const items=[];
+    if(isOverdue(r.c1,r.d1)) items.push({control:'1°',date:r.c1});
+    if(isOverdue(r.c2,r.d2)) items.push({control:'2°',date:r.c2});
+    if(isOverdue(r.c3,r.d3)) items.push({control:'3°',date:r.c3});
+    return items;
+  }
+  function escapeHTML(s){
+    return String(s ?? '').replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+    }[m]));
+  }
+  function setNet(ok, text){
+    const el = $('net');
+    el.classList.toggle('bad', !ok);
+    el.innerHTML = `<span class="dot"></span> ${escapeHTML(text)}`;
+  }
+
+  function toDateInputValue(v){
+    if(!v) return "";
+    if(typeof v === "string"){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+      if(v.includes("T") && v.length >= 10) return v.slice(0,10);
+      const d = new Date(v);
+      if(!isNaN(d.getTime())){
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,"0");
+        const day = String(d.getDate()).padStart(2,"0");
+        return `${y}-${m}-${day}`;
+      }
+      return "";
+    }
+    if(v instanceof Date && !isNaN(v.getTime())){
+      const y = v.getFullYear();
+      const m = String(v.getMonth()+1).padStart(2,"0");
+      const day = String(v.getDate()).padStart(2,"0");
+      return `${y}-${m}-${day}`;
+    }
+    return "";
+  }
+
+  async function gsList(dni){
+    const data = await apiList(dni || "");
+    if(!data.ok) throw new Error(data.error || "Error list");
+    return data.records || [];
+  }
+  async function gsUpsert(rec){
+    const data = await apiPost({ action:"upsert", record: rec });
+    if(!data.ok) throw new Error(data.error || "Error upsert");
+    return true;
+  }
+  async function gsDelete(id){
+    const data = await apiPost({ action:"delete", id });
+    if(!data.ok) throw new Error(data.error || "Error delete");
+    return true;
+  }
+  async function gsClear(){
+    const data = await apiPost({ action:"clear" });
+    if(!data.ok) throw new Error(data.error || "Error clear");
+    return true;
+  }
+
+  async function saveRecord(){
+    const required=['dni','hc','paciente','lic','fn','fr'];
+    for(const id of required){ if(!$(id).value.trim()){ alert('Completa obligatorios'); return; } }
+
+    const rec={
+      id: editingId || (crypto.randomUUID ? crypto.randomUUID() : (Math.random().toString(16).slice(2) + "-" + Date.now().toString(16))),
+      dni:$('dni').value.trim(),
+      hc:$('hc').value.trim(),
+      paciente:$('paciente').value.trim(),
+      lic:$('lic').value.trim(),
+      sector:$('sector').value.trim(),
+      telefono:$('telefono').value.trim(),
+      fn:$('fn').value,
+      fr:$('fr').value,
+      obs:$('obs').value.trim(),
+      c1:$('c1').value, d1:$('d1').checked,
+      c2:$('c2').value, d2:$('d2').checked,
+      c3:$('c3').value, d3:$('d3').checked,
+      createdAt: Date.now()
+    };
+
+    try{
+      setNet(true, "Guardando…");
+      await gsUpsert(rec);
+      cancelEdit();
+      await render();
+      setNet(true, "✅ Guardado");
+    }catch(err){
+      setNet(false, "⚠️ Error: " + err.message);
+      alert("Error: "+err.message);
+    }
+  }
+
+  function editRecord(id){
+    const r=CACHE.find(x=>String(x.id)===String(id)); if(!r) return;
+
+    $('dni').value=r.dni||'';
+    $('hc').value=r.hc||'';
+    $('paciente').value=r.paciente||'';
+    $('lic').value=r.lic||'';
+    $('sector').value=r.sector||'';
+    $('telefono').value=r.telefono||'';
+
+    $('fn').value=toDateInputValue(r.fn);
+    $('fr').value=toDateInputValue(r.fr);
+    $('c1').value=toDateInputValue(r.c1);
+    $('c2').value=toDateInputValue(r.c2);
+    $('c3').value=toDateInputValue(r.c3);
+
+    $('obs').value=r.obs||'';
+    $('d1').checked=!!r.d1; $('d2').checked=!!r.d2; $('d3').checked=!!r.d3;
+
+    setControlLimitsAndDefaults();
+
+    editingId=r.id;
+    $('saveBtn').textContent="🔄 Actualizar registro";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function cancelEdit(){
+    frm.reset();
+    editingId=null;
+    $('saveBtn').textContent="✅ Guardar registro";
+    $('fr').value=todayISO();
+    $('c1').min=$('c1').max=''; $('c2').min=$('c2').max=''; $('c3').min=$('c3').max='';
+  }
+
+  async function deleteRecord(id){
+    if(!confirm("¿Eliminar?")) return;
+    try{ setNet(true,"Eliminando…"); await gsDelete(id); await render(); setNet(true,"✅ Eliminado"); }
+    catch(err){ setNet(false,"⚠️ Error: "+err.message); alert("Error: "+err.message); }
+  }
+
+  async function clearAllRecords(){
+    if(!confirm("¿Eliminar TODO?")) return;
+    try{ setNet(true,"Eliminando todo…"); await gsClear(); await render(); setNet(true,"✅ Listo"); }
+    catch(err){ setNet(false,"⚠️ Error: "+err.message); alert("Error: "+err.message); }
+  }
+
+  function renderOverduePanel(data){
+    const all=[];
+    for(const r of data){ const items=overdueControlsForRecord(r); if(items.length) all.push({r,items}); }
+    const total=all.reduce((a,x)=>a+x.items.length,0);
+
+    const pill=$('overduePill');
+    pill.classList.remove('ok','bad');
+    if(total===0){
+      pill.classList.add('ok');
+      pill.innerHTML=`<span class="dot"></span> ✅ Vencidos: 0`;
+      $('overdueBox').innerHTML='';
+      return;
+    }
+
+    pill.classList.add('bad');
+    pill.innerHTML=`<span class="dot"></span> ⏰ Vencidos: ${total}`;
+    $('overdueBox').innerHTML=`
+      <div class="record" style="border-color: rgba(255,111,134,.40); background: rgba(255,111,134,.10);">
+        <div><b>⏰ Controles vencidos</b>
+          <div class="meta" style="margin-top:6px;">
+            ${all.slice(0,6).map(x=>{
+              const v=x.items.map(i=>`${i.control} (${i.date})`).join(', ');
+              return `<span><b>${escapeHTML(x.r.paciente)}</b> • DNI ${escapeHTML(x.r.dni)} • ${v}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      </div><div style="height:10px;"></div>
+    `;
+  }
+
+  async function render(){
+    const q=($('dniSearch').value||'').trim();
+    document.getElementById('records').innerHTML=`<div class="meta">Cargando...</div>`;
+    let data=[];
+    try{
+      setNet(true,"Cargando…");
+      data=await gsList(q);
+    }catch(err){
+      setNet(false,"⚠️ Error: "+err.message);
+      document.getElementById('records').innerHTML=`<div class="meta">Error: ${escapeHTML(err.message)}</div>`;
+      return;
+    }
+
+    CACHE=data;
+    renderOverduePanel(data);
+
+    if(data.length===0){
+      document.getElementById('records').innerHTML=`<div class="meta">No hay registros${q?' para ese DNI':''}.</div>`;
+      setNet(true,"✅ Conectado");
+      return;
+    }
+
+    document.getElementById('records').innerHTML=data.map(r=>{
+      const done=countDone(r);
+      const overdue=overdueControlsForRecord(r);
+      const statusClass=overdue.length?'bad':(done===3?'ok':'');
+      const statusText=overdue.length
+        ? `VENCIDO: ${overdue.map(x=>x.control).join(', ')}`
+        : (done===3 ? 'COMPLETADO 3/3' : `Avance ${done}/3`);
+
+      const safeId = String(r.id).replace(/'/g,"\\'");
+
+      return `
+        <div class="record">
+          <div>
+            <b>${escapeHTML(r.paciente)}</b>
+            <div class="meta">
+              <span><b>DNI:</b> <span class="mono">${escapeHTML(r.dni)}</span></span>
+              <span><b>HC:</b> ${escapeHTML(r.hc)}</span>
+              <span><b>Sector:</b> ${escapeHTML(r.sector)}</span>
+              <span><b>Tel:</b> ${escapeHTML(r.telefono)}</span>
+              <span><b>1°:</b> <span class="mono">${escapeHTML(r.c1)}</span> ${r.d1?'✅':''}</span>
+              <span><b>2°:</b> <span class="mono">${escapeHTML(r.c2)}</span> ${r.d2?'✅':''}</span>
+              <span><b>3°:</b> <span class="mono">${escapeHTML(r.c3)}</span> ${r.d3?'✅':''}</span>
+            </div>
+            ${r.obs ? `<div class="meta"><span><b>Obs:</b> ${escapeHTML(r.obs)}</span></div>` : ''}
+          </div>
+          <div class="right">
+            <span class="pill ${statusClass}"><span class="dot"></span> ${escapeHTML(statusText)}</span>
+            <button onclick="editRecord('${safeId}')">✏️ Editar</button>
+            <button class="danger" onclick="deleteRecord('${safeId}')">🗑️ Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    setNet(true,"✅ Conectado");
+  }
+
+  document.getElementById('dniSearch').addEventListener('input', render);
+  document.getElementById('fn').addEventListener('input', setControlLimitsAndDefaults);
+  document.getElementById('fr').value=todayISO();
+  render();
+</script>
+</body>
+</html>
